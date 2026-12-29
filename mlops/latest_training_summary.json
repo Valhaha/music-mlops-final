@@ -1,0 +1,123 @@
+{
+  "trained_at": "2026-12-29T20:38:32",
+  "tracking_uri": "sqlite:///D:/downloads/music-mlops-final/mlflow_data/mlflow.db",
+  "experiment_name": "music-genre-classification",
+  "registered_model_name": "MusicGenreClassifier",
+  "champion_alias": "champion",
+  "champion_version": "1",
+  "champion_run_id": "9279f9b2301c45f99d9a9b4450486b41",
+  "champion_run_name": "RandomForest_Classifier",
+  "champion_metrics": {
+    "train_accuracy": 0.9926,
+    "test_accuracy": 0.8667,
+    "test_f1_macro": 0.8664,
+    "test_precision_macro": 0.8726,
+    "test_recall_macro": 0.8667,
+    "cv_5fold_f1_mean": 0.8232,
+    "cv_5fold_f1_std": 0.0619
+  },
+  "feature_cols": [
+    "danceability",
+    "energy",
+    "valence",
+    "tempo",
+    "acousticness",
+    "speechiness",
+    "instrumentalness",
+    "loudness"
+  ],
+  "genre_labels": [
+    "嘻哈",
+    "搖滾",
+    "民謠",
+    "流行",
+    "爵士",
+    "電子音樂"
+  ],
+  "signature_inputs": "['danceability': double (required), 'energy': double (required), 'valence': double (required), 'tempo': double (required), 'acousticness': double (required), 'speechiness': double (required), 'instrumentalness': double (required), 'loudness': double (required)]",
+  "signature_outputs": "[Tensor('object', (-1,))]",
+  "runs": [
+    {
+      "run_id": "a4953edf3a464f0594220d327ed5ec44",
+      "run_name": "LogisticRegression_Pipeline",
+      "model_type": "LogisticRegression",
+      "params": {
+        "model_type": "LogisticRegression",
+        "C": 1.0,
+        "max_iter": 800,
+        "scaler": "StandardScaler"
+      },
+      "metrics": {
+        "train_accuracy": 0.9148,
+        "test_accuracy": 0.8222,
+        "test_f1_macro": 0.8219,
+        "test_precision_macro": 0.8282,
+        "test_recall_macro": 0.8222,
+        "cv_5fold_f1_mean": 0.8623,
+        "cv_5fold_f1_std": 0.035
+      },
+      "signature_inputs": "['danceability': double (required), 'energy': double (required), 'valence': double (required), 'tempo': double (required), 'acousticness': double (required), 'speechiness': double (required), 'instrumentalness': double (required), 'loudness': double (required)]",
+      "signature_outputs": "[Tensor('object', (-1,))]"
+    },
+    {
+      "run_id": "9279f9b2301c45f99d9a9b4450486b41",
+      "run_name": "RandomForest_Classifier",
+      "model_type": "RandomForestClassifier",
+      "params": {
+        "model_type": "RandomForestClassifier",
+        "n_estimators": 150,
+        "max_depth": 8,
+        "scaler": "StandardScaler"
+      },
+      "metrics": {
+        "train_accuracy": 0.9926,
+        "test_accuracy": 0.8667,
+        "test_f1_macro": 0.8664,
+        "test_precision_macro": 0.8726,
+        "test_recall_macro": 0.8667,
+        "cv_5fold_f1_mean": 0.8232,
+        "cv_5fold_f1_std": 0.0619
+      },
+      "signature_inputs": "['danceability': double (required), 'energy': double (required), 'valence': double (required), 'tempo': double (required), 'acousticness': double (required), 'speechiness': double (required), 'instrumentalness': double (required), 'loudness': double (required)]",
+      "signature_outputs": "[Tensor('object', (-1,))]"
+    },
+    {
+      "run_id": "66021bd6b3ac41e5b1c225b407176687",
+      "run_name": "GradientBoosting_Classifier",
+      "model_type": "GradientBoostingClassifier",
+      "params": {
+        "model_type": "GradientBoostingClassifier",
+        "n_estimators": 100,
+        "learning_rate": 0.08,
+        "max_depth": 3
+      },
+      "metrics": {
+        "train_accuracy": 1.0,
+        "test_accuracy": 0.8,
+        "test_f1_macro": 0.8007,
+        "test_precision_macro": 0.8165,
+        "test_recall_macro": 0.8,
+        "cv_5fold_f1_mean": 0.7973,
+        "cv_5fold_f1_std": 0.0785
+      },
+      "signature_inputs": "['danceability': double (required), 'energy': double (required), 'valence': double (required), 'tempo': double (required), 'acousticness': double (required), 'speechiness': double (required), 'instrumentalness': double (required), 'loudness': double (required)]",
+      "signature_outputs": "[Tensor('object', (-1,))]"
+    }
+  ],
+  "bentoml_export": {
+    "mlflow_model_uri": "models:/MusicGenreClassifier@champion",
+    "mlflow_version": "1",
+    "mlflow_run_id": "9279f9b2301c45f99d9a9b4450486b41",
+    "bentoml_mlflow_tag": "music_genre_classifier:z7tfkuydqs6sixur",
+    "bentoml_proba_tag": "music_genre_classifier_proba:2akfcnydqsmcqxur",
+    "local_download_dir": "D:\\downloads\\music-mlops-final\\mlops\\downloaded_mlflow_model\\genre_classifier",
+    "classes": [
+      "嘻哈",
+      "搖滾",
+      "民謠",
+      "流行",
+      "爵士",
+      "電子音樂"
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+# ============================================================
+# docker-compose.yml —— 全系統容器編排（一鍵啟動完整 MLOps 服務）
+# ============================================================
+# 服務清單：
+#   1. db      : PostgreSQL 16（關聯式資料庫，port 5432）
+#   2. qdrant  : Qdrant 向量資料庫（port 6333）
+#   3. mlflow  : MLflow Tracking Server（port 5000，後端存於 PostgreSQL）
+#   4. bentoml : BentoML 音樂曲風分類推論服務（port 3000）
+#   5. api     : FastAPI 後端服務（port 8000）
+#   6. web     : Streamlit 展示介面（port 8501）
+#
+# 啟動方式（需安裝 Docker Desktop）：
+#   docker compose up --build
+# ------------------------------------------------------------
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: music_user
+      POSTGRES_PASSWORD: music_password
+      POSTGRES_DB: musicdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U music_user -d musicdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  mlflow:
+    build:
+      context: ./docker/mlflow-stack
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      BACKEND_STORE_URI: postgresql+psycopg2://music_user:music_password@db:5432/musicdb
+    command: >
+      mlflow server
+      --backend-store-uri postgresql+psycopg2://music_user:music_password@db:5432/musicdb
+      --default-artifact-root /app/mlartifacts
+      --host 0.0.0.0
+      --port 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlflow_data/mlartifacts:/app/mlartifacts
+
+  bentoml:
+    build:
+      context: .
+      dockerfile: bentoml_service/Dockerfile
+    restart: unless-stopped
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    depends_on:
+      - mlflow
+    ports:
+      - "3000:3000"
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://music_user:music_password@db:5432/musicdb
+      QDRANT_URL: http://qdrant:6333
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      BENTOML_URL: http://bentoml:3000
+    depends_on:
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+      BENTOML_PUBLIC_URL: http://localhost:3000
+      MLFLOW_PUBLIC_URL: http://localhost:5000
+    depends_on:
+      - api
+    ports:
+      - "8501:8501"
+
+volumes:
+  pgdata:
+  qdrant_data:

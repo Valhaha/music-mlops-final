@@ -1,0 +1,89 @@
+# ============================================================
+# docker/mlflow-stack/docker-compose.yml
+# 對應課本 Chapter 8.4：
+#   使用 Docker 部署 MLflow Tracking Server + PostgreSQL + MinIO
+# ------------------------------------------------------------
+# 角色分工（生活比喻）：
+#   - mlflow      : 實驗紀錄館長（網頁介面：http://localhost:5000）
+#   - mlflow-db   : 館長的索引帳本（PostgreSQL，記參數/指標/模型註冊表）
+#   - minio       : 館長的大倉庫（S3 相容物件儲存，放模型檔案與圖片）
+#   - minio-setup : 開幕小幫手（自動建立 mlflow-artifacts 儲存桶）
+#
+# 啟動指令：
+#   cd docker/mlflow-stack
+#   docker compose up --build -d
+# ------------------------------------------------------------
+
+services:
+  mlflow-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mlflow
+      POSTGRES_USER: mlflow_user
+      POSTGRES_PASSWORD: mlflow_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - mlflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlflow_user -d mlflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin_password
+    ports:
+      - "9000:9000"   # S3 API 端點
+      - "9001:9001"   # MinIO 管理後台網頁
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio-setup:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 minioadmin minioadmin_password;
+      mc mb --ignore-existing local/mlflow-artifacts;
+      echo 'MinIO bucket mlflow-artifacts is ready.';
+      "
+
+  mlflow:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mlflow-db:
+        condition: service_healthy
+      minio-setup:
+        condition: service_completed_successfully
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin_password
+      AWS_DEFAULT_REGION: us-east-1
+    command: >
+      mlflow server
+      --backend-store-uri postgresql+psycopg2://mlflow_user:mlflow_password@mlflow-db:5432/mlflow
+      --default-artifact-root s3://mlflow-artifacts/
+      --host 0.0.0.0
+      --port 5000
+    ports:
+      - "5000:5000"
+
+volumes:
+  mlflow_pgdata:
+  minio_data:

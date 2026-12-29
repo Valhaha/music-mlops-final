@@ -1,0 +1,28 @@
+# ============================================================
+# bentofile.yaml —— Chapter 9.1.2 Bento 封裝設定檔
+# ============================================================
+# 用途：執行 `bentoml build` 與 `bentoml containerize` 時，
+# 告訴 BentoML 要把哪些程式碼、模型與套件打包成一個可隨處部署的 Bento 便當盒。
+# ------------------------------------------------------------
+
+service: "service:MusicGenreClassifierService"
+labels:
+  owner: "C113151114"
+  project: "music-mlops-final"
+  chapter: "chapter_9"
+
+include:
+  - "service.py"
+
+python:
+  packages:
+    - "bentoml>=1.3.0,<1.5.0"
+    - "mlflow>=2.17.0,<3.0.0"
+    - "scikit-learn>=1.4.0,<1.7.0"
+    - "pandas>=2.2.0"
+    - "numpy>=1.26.0,<2.2.0"
+    - "pydantic>=2.7.0"
+
+models:
+  - "music_genre_classifier:latest"
+  - "music_genre_classifier_proba:latest"

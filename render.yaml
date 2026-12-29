@@ -1,0 +1,43 @@
+# ============================================================
+# render.yaml —— Chapter 7 Render Blueprint 一鍵部署設定
+# ============================================================
+# 推送至 GitHub 後，在 Render 後台選「New -> Blueprint」並連接本 Repo，
+# Render 就會自動建立：
+#   1. PostgreSQL 免費資料庫（music-postgres）
+#   2. FastAPI 後端服務（music-fastapi-backend）
+#
+# Qdrant Cloud 金鑰（QDRANT_URL / QDRANT_API_KEY）設定 sync: false，
+# 部署時會提示你在 Render Dashboard 安全填入，絕不會寫死在程式碼中。
+# ------------------------------------------------------------
+
+databases:
+  - name: music-postgres
+    plan: free
+    databaseName: musicdb
+    user: music_user
+    region: singapore
+
+services:
+  - type: web
+    name: music-fastapi-backend
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements-render.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: music-postgres
+          property: connectionString
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: BENTOML_URL
+        sync: false
+      - key: MLFLOW_TRACKING_URI
+        sync: false

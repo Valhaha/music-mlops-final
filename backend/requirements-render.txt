@@ -1,0 +1,12 @@
+# 精簡給 Render Free Tier FastAPI 部署使用（避免安裝 mlflow/bentoml/streamlit 撐爆 512MB RAM）
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic-settings>=2.4.0
+sqlalchemy>=2.0.30,<2.1.0
+psycopg[binary]>=3.1.18
+qdrant-client>=1.11.0
+numpy>=1.26.0,<2.2.0
+pandas>=2.2.0
+scikit-learn>=1.4.0,<1.7.0
+requests>=2.32.0
+python-dotenv>=1.0.1

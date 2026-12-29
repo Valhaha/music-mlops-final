@@ -1,0 +1,16 @@
+# Streamlit 前端展示介面 Dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    "streamlit>=1.38.0" \
+    "plotly>=5.22.0" \
+    "pandas>=2.2.0" \
+    "requests>=2.32.0"
+
+COPY frontend ./frontend
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "frontend/app.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]
