@@ -18,15 +18,32 @@
 
 在專案資料夾（`D:\downloads\music-mlops-final`）開啟終端機：
 
+### 情境 A：本機已完成 `git init` / `commit` / `remote add origin`，直接在網頁建好空 Repo `music-mlops-final` 後推送
+
 ```powershell
-git init
-git add .
-git commit -m "feat: music mlops final project (Ch7-Ch9)"
-git branch -M main
-git remote add origin https://github.com/<你的帳號>/music-mlops-final.git
+cd D:\downloads\music-mlops-final
+git add CLOUD_DEPLOY_GUIDE.md ; git commit -m "docs: update GitHub username in deploy guide" ; git push -u origin main
+```
+
+### 情境 B：尚未在網頁建 Repo，使用 `gh` CLI 一鍵登入並建立推送
+
+```powershell
+cd D:\downloads\music-mlops-final
+gh auth login
+gh repo create Valhaha/music-mlops-final --public
 git push -u origin main
 ```
 
+> 若在全新資料夾從頭初始化，則依序執行：
+> ```powershell
+> git init
+> git add .
+> git commit -m "feat: music mlops final project (Ch7-Ch9)"
+> git branch -M main
+> git remote add origin https://github.com/Valhaha/music-mlops-final.git
+> git push -u origin main
+> ```
+>
 > `.gitignore` 已自動排除 `.env`、`mlflow_data/`、`qdrant_storage/` 與 `.venv/`，不會誤傳機密金鑰或大型暫存檔。
 
 ---
