@@ -77,6 +77,14 @@ def ensure_collection(client: QdrantClient, name: str, vector_size: int) -> None
                 distance=models.Distance.COSINE,
             ),
         )
+    try:
+        client.create_payload_index(
+            collection_name=name,
+            field_name="original_id",
+            field_schema=models.PayloadSchemaType.KEYWORD,
+        )
+    except Exception:
+        pass
 
 
 def sync_all_vectors_from_db(db: Session, client: QdrantClient | None = None, force: bool = False) -> dict[str, int]:
@@ -224,19 +232,30 @@ def upsert_single_song_vector(
     )
 
 
-def search_similar_songs_qdrant(song_id: str, limit: int = 10) -> list[dict[str, Any]]:
-    """從 Qdrant 的 song_features 集合取出目標歌曲向量並執行餘弦近鄰搜尋。"""
-    qc = get_qdrant_client()
-    if not qc.collection_exists(QDRANT_COLLECTION_SONGS):
-        return []
+def _fetch_vector_by_id(qc: QdrantClient, collection_name: str, original_id: str) -> Any | None:
+    """
+    優先透過確定性 UUID 主鍵 O(1) 取出向量（不受 Qdrant Cloud Strict Mode 未建欄位索引限制）；
+    查無結果時才退回 scroll 條件過濾。
+    """
+    try:
+        pts = qc.retrieve(
+            collection_name=collection_name,
+            ids=[_id_to_uuid(original_id)],
+            with_vectors=True,
+            with_payload=True,
+        )
+        if pts and pts[0].vector is not None:
+            return pts[0].vector
+    except Exception:
+        pass
 
     records, _ = qc.scroll(
-        collection_name=QDRANT_COLLECTION_SONGS,
+        collection_name=collection_name,
         scroll_filter=models.Filter(
             must=[
                 models.FieldCondition(
                     key="original_id",
-                    match=models.MatchValue(value=song_id),
+                    match=models.MatchValue(value=original_id),
                 )
             ]
         ),
@@ -245,9 +264,20 @@ def search_similar_songs_qdrant(song_id: str, limit: int = 10) -> list[dict[str,
         with_payload=True,
     )
     if not records:
+        return None
+    return records[0].vector
+
+
+def search_similar_songs_qdrant(song_id: str, limit: int = 10) -> list[dict[str, Any]]:
+    """從 Qdrant 的 song_features 集合取出目標歌曲向量並執行餘弦近鄰搜尋。"""
+    qc = get_qdrant_client()
+    if not qc.collection_exists(QDRANT_COLLECTION_SONGS):
         return []
 
-    query_vec = records[0].vector
+    query_vec = _fetch_vector_by_id(qc, QDRANT_COLLECTION_SONGS, song_id)
+    if query_vec is None:
+        return []
+
     resp = qc.query_points(
         collection_name=QDRANT_COLLECTION_SONGS,
         query=query_vec,
@@ -278,25 +308,13 @@ def find_similar_users_qdrant(user_id: str, limit: int = 5) -> list[dict[str, An
     if not qc.collection_exists(QDRANT_COLLECTION_USERS):
         return []
 
-    records, _ = qc.scroll(
-        collection_name=QDRANT_COLLECTION_USERS,
-        scroll_filter=models.Filter(
-            must=[
-                models.FieldCondition(
-                    key="original_id",
-                    match=models.MatchValue(value=user_id),
-                )
-            ]
-        ),
-        limit=1,
-        with_vectors=True,
-    )
-    if not records:
+    query_vec = _fetch_vector_by_id(qc, QDRANT_COLLECTION_USERS, user_id)
+    if query_vec is None:
         return []
 
     resp = qc.query_points(
         collection_name=QDRANT_COLLECTION_USERS,
-        query=records[0].vector,
+        query=query_vec,
         limit=limit + 1,
         with_payload=True,
     )

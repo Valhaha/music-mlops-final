@@ -10,7 +10,7 @@
 |---|---|---|
 | **Render PostgreSQL** | Free 1GB 儲存空間 | 免費版建立後有效期限為 **30 天**（12 月底建立，1 月 5 日課堂驗收非常充裕）。 |
 | **Render Web Service (FastAPI)** | Free 512MB RAM / 每月 750 小時 | 閒置 15 分鐘會自動休眠，展示前 **3 分鐘先點一次網址喚醒**即可；專案已附精簡 `backend/requirements-render.txt` 避免撐爆記憶體。 |
-| **Qdrant Cloud** | Free Forever 1GB 叢集 | 永久免費且免綁信用卡；建立完成記得**立刻複製 API Key**（只顯示一次）。 |
+| **Qdrant Cloud** | Free Forever 1GB 叢集 | Free Tier（\$0/月）需先綁定信用卡做身分驗證，請確認選擇 Free 方案、勿透過 GCP Marketplace 訂閱，並於 1/5 驗收完成後刪除叢集與移除卡片；建立完成記得**立刻複製 API Key**（只顯示一次）。 |
 
 ---
 
